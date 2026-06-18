@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= $baseUrl ?>/">
+    <title>添加客户 — OMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrapper">
+    <?php include view_path() . "layout/sidebar.html"; ?>
+    <div class="main-content">
+        <?php include view_path() . 'layout/topbar.php'; ?>
+        <div class="page-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>➕ 添加客户</h3>
+                    <a href="customer" class="btn btn-outline-secondary btn-sm">← 返回列表</a>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="customer/save">
+                        <div class="form-section">
+                            <div class="form-section-title">📋 基本信息</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label"><span class="required">*</span> 中文名称</label>
+                                    <input type="text" name="name_cn" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">英文名称</label>
+                                    <input type="text" name="name_en" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">客户简称</label>
+                                    <input type="text" name="short_name" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">省</label>
+                                    <input type="text" name="province" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">市</label>
+                                    <input type="text" name="city" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">区</label>
+                                    <input type="text" name="district" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">客户地址</label>
+                                <input type="text" name="address" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">👤 负责人信息</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">负责人</label>
+                                    <input type="text" name="manager" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">联系电话</label>
+                                    <input type="text" name="manager_phone" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">电子邮箱</label>
+                                    <input type="email" name="email" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">🏦 银行信息</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">开户银行</label>
+                                    <input type="text" name="bank_name" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">银行账号</label>
+                                    <input type="text" name="bank_account" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">邮政编码</label>
+                                    <input type="text" name="zip_code" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">
+                                📞 业务联系人
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="addContactRow()" style="margin-left:auto;">➕ 添加联系人</button>
+                            </div>
+                            <div id="contacts-container">
+                                <div class="contact-row">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label class="form-label">姓名</label>
+                                            <input type="text" name="contacts[0][name]" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">称谓</label>
+                                            <input type="text" name="contacts[0][title]" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">手机</label>
+                                            <input type="text" name="contacts[0][mobile]" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">电话</label>
+                                            <input type="text" name="contacts[0][phone]" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">传真</label>
+                                            <input type="text" name="contacts[0][fax]" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">邮箱</label>
+                                            <input type="email" name="contacts[0][email]" class="form-control">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="text-align:center;margin-top:24px;">
+                            <button type="submit" class="btn btn-primary btn-lg">💾 保存客户</button>
+                            <a href="customer" class="btn btn-outline-secondary btn-lg">取消</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <?php include view_path() . 'layout/footer.php'; ?>
+    </div>
+</div>
+
+<script>
+let contactIndex = 1;
+function addContactRow() {
+    const html = `<div class="contact-row">
+        <button type="button" class="btn-remove-row" onclick="this.parentElement.remove()">×</button>
+        <div class="form-row">
+            <div class="form-group"><label class="form-label">姓名</label><input type="text" name="contacts[${contactIndex}][name]" class="form-control"></div>
+            <div class="form-group"><label class="form-label">称谓</label><input type="text" name="contacts[${contactIndex}][title]" class="form-control"></div>
+            <div class="form-group"><label class="form-label">手机</label><input type="text" name="contacts[${contactIndex}][mobile]" class="form-control"></div>
+            <div class="form-group"><label class="form-label">电话</label><input type="text" name="contacts[${contactIndex}][phone]" class="form-control"></div>
+            <div class="form-group"><label class="form-label">传真</label><input type="text" name="contacts[${contactIndex}][fax]" class="form-control"></div>
+            <div class="form-group"><label class="form-label">邮箱</label><input type="email" name="contacts[${contactIndex}][email]" class="form-control"></div>
+        </div>
+    </div>`;
+    document.getElementById('contacts-container').insertAdjacentHTML('beforeend', html);
+    contactIndex++;
+}
+</script>
+</body>
+</html>

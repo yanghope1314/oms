@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= $baseUrl ?>/">
+    <title>货物管理 — OMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrapper">
+    <?php include view_path() . "layout/sidebar.html"; ?>
+    <div class="main-content">
+        <?php include view_path() . 'layout/topbar.php'; ?>
+        <div class="page-content">
+            <?php if ($flash = \think\facade\Session::pull('flash_msg')): ?>
+            <div class="alert alert-<?= \think\facade\Session::pull('flash_type') ?: 'info' ?>"><?= htmlspecialchars($flash) ?></div>
+            <?php endif; ?>
+            <div class="card">
+                <div class="card-header">
+                    <h3>📦 货物列表</h3>
+                    <a href="goods/add" class="btn btn-primary">➕ 添加货物</a>
+                </div>
+                <div class="card-body">
+                    <form class="search-bar" method="get">
+                        <input type="text" name="keyword" class="form-control" placeholder="🔍 搜索货物名称/类型..." value="<?= htmlspecialchars($keyword ?? '') ?>">
+                        <button type="submit" class="btn btn-primary">搜索</button>
+                        <?php if (!empty($keyword)): ?><a href="goods" class="btn btn-outline-secondary">清除</a><?php endif; ?>
+                    </form>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>#</th><th>货物名称</th><th>类型</th><th>包装</th><th>单位</th><th>尺寸(cm)</th><th>重量(kg)</th><th>保鲜温度</th><th>操作</th></tr></thead>
+                            <tbody>
+                            <?php foreach ($list as $row): ?>
+                                <tr>
+                                    <td><?= $row['id'] ?></td>
+                                    <td><strong><?= htmlspecialchars($row['name']) ?></strong></td>
+                                    <td><span class="badge" style="background:#EFF6FF;color:#3B82F6;"><?= htmlspecialchars($row['category'] ?? '') ?></span></td>
+                                    <td><?= htmlspecialchars($row['packaging'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($row['unit'] ?? '') ?></td>
+                                    <td><?= $row['length'] ?>×<?= $row['width'] ?>×<?= $row['height'] ?></td>
+                                    <td><?= $row['weight'] ?></td>
+                                    <td><?= $row['temp'] !== null ? $row['temp'].'℃' : '-' ?></td>
+                                    <td>
+                                        <a href="goods/edit/<?= $row['id'] ?>" class="btn btn-warning btn-sm">编辑</a>
+                                        <a href="goods/delete/<?= $row['id'] ?>" class="btn btn-outline-danger btn-sm" onclick="return confirm('确定删除？')">删除</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <?= $list->render() ?: '' ?>
+                </div>
+            </div>
+        </div>
+        <?php include view_path() . 'layout/footer.php'; ?>
+    </div>
+</div>
+</body>
+</html>

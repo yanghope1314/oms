@@ -1,0 +1,17 @@
+{
+    "name": "oms/order-management-system",
+    "description": "Order Management System - 仓储配送订单管理系统",
+    "type": "project",
+    "license": "Apache-2.0",
+    "require": {
+        "php": ">=8.0.0",
+        "topthink/framework": "^8.0",
+        "topthink/think-orm": "^3.0|^4.0",
+        "topthink/think-filesystem": "^2.0|^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": "app"
+        }
+    }
+}

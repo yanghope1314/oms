@@ -1,0 +1,55 @@
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">📦</div>
+        <div>
+            <h2>OMS</h2>
+            <span>订单管理系统</span>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="sidebar-section">主菜单</div>
+        <a href="<?= $baseUrl ?>/dashboard" class="sidebar-link <?= request()->action() == 'index' && request()->controller() == 'Index' ? 'active' : '' ?>">
+            <span class="link-icon">📊</span> 系统仪表盘
+        </a>
+
+        <?php if (isset($currentUser) && in_array($currentUser['role'], ['admin','data_admin'])): ?>
+        <div class="sidebar-section">基础数据管理</div>
+        <a href="<?= $baseUrl ?>/customer" class="sidebar-link <?= request()->controller() == 'Customer' ? 'active' : '' ?>">
+            <span class="link-icon">🏢</span> 客户管理
+        </a>
+        <a href="<?= $baseUrl ?>/goods" class="sidebar-link <?= request()->controller() == 'Goods' ? 'active' : '' ?>">
+            <span class="link-icon">📦</span> 货物管理
+        </a>
+        <?php endif; ?>
+
+        <?php if (isset($currentUser)): ?>
+        <div class="sidebar-section">订单业务</div>
+        <a href="<?= $baseUrl ?>/order" class="sidebar-link <?= request()->controller() == 'Order' ? 'active' : '' ?>">
+            <span class="link-icon">📋</span> 订单管理
+        </a>
+        <?php if (in_array($currentUser['role'], ['admin','cs'])): ?>
+        <a href="<?= $baseUrl ?>/order/add" class="sidebar-link">
+            <span class="link-icon">➕</span> 新建订单
+        </a>
+        <?php endif; ?>
+        <?php endif; ?>
+
+        <?php if (isset($currentUser) && $currentUser['role'] === 'admin'): ?>
+        <div class="sidebar-section">系统管理</div>
+        <a href="<?= $baseUrl ?>/user" class="sidebar-link <?= request()->controller() == 'User' ? 'active' : '' ?>">
+            <span class="link-icon">👥</span> 用户管理
+        </a>
+        <?php endif; ?>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="user-avatar avatar-<?= $currentUser['role'] ?? 'admin' ?>">
+                <?= mb_substr($currentUser['real_name'] ?? 'U', 0, 2) ?>
+            </div>
+            <div>
+                <div style="font-weight:500;"><?= htmlspecialchars($currentUser['real_name'] ?? '') ?></div>
+                <div style="font-size:11px;color:#94A3B8;"><?= roleLabel($currentUser['role'] ?? '') ?></div>
+            </div>
+        </div>
+    </div>
+</aside>

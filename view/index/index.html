@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= $baseUrl ?>/">
+    <title>仪表盘 — OMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrapper">
+    <?php include view_path() . "layout/sidebar.html"; ?>
+
+    <div class="main-content">
+        <?php include view_path() . 'layout/topbar.php'; ?>
+        <div class="page-content">
+
+            <?php if ($flash = \think\facade\Session::pull('flash_msg')): ?>
+            <div class="alert alert-<?= \think\facade\Session::pull('flash_type') ?: 'info' ?>">
+                <?= htmlspecialchars($flash) ?>
+            </div>
+            <?php endif; ?>
+
+            <h4 style="margin-bottom:20px;color:#1E293B;">📊 系统概览</h4>
+
+            <div class="stats-row">
+                <?php if (in_array($role, ['admin','data_admin'])): ?>
+                <div class="stat-card">
+                    <div class="stat-icon blue">🏢</div>
+                    <div>
+                        <div class="stat-value"><?= $stats['customer_count'] ?? 0 ?></div>
+                        <div class="stat-label">活跃客户数</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">📦</div>
+                    <div>
+                        <div class="stat-value"><?= $stats['goods_count'] ?? 0 ?></div>
+                        <div class="stat-label">货物种类</div>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <?php if (in_array($role, ['admin','cs'])): ?>
+                <div class="stat-card">
+                    <div class="stat-icon orange">📝</div>
+                    <div>
+                        <div class="stat-value"><?= $stats['order_draft'] ?? 0 ?></div>
+                        <div class="stat-label">草稿订单</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">📋</div>
+                    <div>
+                        <div class="stat-value"><?= $stats['order_submitted'] ?? 0 ?></div>
+                        <div class="stat-label">待审核订单</div>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <?php if (in_array($role, ['admin','reviewer'])): ?>
+                <div class="stat-card">
+                    <div class="stat-icon red">⏳</div>
+                    <div>
+                        <div class="stat-value"><?= $stats['pending_review'] ?? 0 ?></div>
+                        <div class="stat-label">等待审核</div>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <?php if ($role === 'admin'): ?>
+                <div class="stat-card">
+                    <div class="stat-icon blue">👥</div>
+                    <div>
+                        <div class="stat-value"><?= $stats['user_count'] ?? 0 ?></div>
+                        <div class="stat-label">系统用户</div>
+                    </div>
+                </div>
+                <?php endif; ?>
+            </div>
+
+            <?php if (!empty($recentOrders)): ?>
+            <div class="card">
+                <div class="card-header">
+                    <h3>📋 最近订单</h3>
+                    <a href="order" class="btn btn-outline-primary btn-sm">查看全部 →</a>
+                </div>
+                <div class="card-body table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>订单编号</th>
+                                <th>客户</th>
+                                <th>下单日期</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($recentOrders as $o): ?>
+                            <tr>
+                                <td><a href="order/detail/<?= $o['id'] ?>" style="color:#4A6CF7;text-decoration:none;font-weight:500;"><?= htmlspecialchars($o['order_no']) ?></a></td>
+                                <td><?= htmlspecialchars($o->customer['name_cn'] ?? '') ?></td>
+                                <td><?= $o['order_date'] ?></td>
+                                <td><span class="badge badge-<?= $o['status'] ?>"><?= statusLabel($o['status']) ?></span></td>
+                                <td><?= $o['create_time'] ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <?php endif; ?>
+
+        </div>
+        <?php include view_path() . 'layout/footer.php'; ?>
+    </div>
+</div>
+</body>
+</html>

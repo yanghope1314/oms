@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= $baseUrl ?>/">
+    <title>编辑用户 — OMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrapper">
+    <?php include view_path() . "layout/sidebar.html"; ?>
+    <div class="main-content">
+        <?php include view_path() . 'layout/topbar.php'; ?>
+        <div class="page-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>✏️ 编辑用户 — <?= htmlspecialchars($row['username']) ?></h3>
+                    <a href="user" class="btn btn-outline-secondary btn-sm">← 返回</a>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="user/update" style="max-width:600px;margin:0 auto;">
+                        <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                        <div class="form-section">
+                            <div class="form-section-title">👤 用户信息</div>
+                            <div class="form-group">
+                                <label class="form-label"><span class="required">*</span> 登录账号</label>
+                                <input type="text" name="username" class="form-control" value="<?= htmlspecialchars($row['username']) ?>" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">登录密码 <small style="color:#94A3B8;">（留空则不修改）</small></label>
+                                <input type="password" name="password" class="form-control" placeholder="留空则保持原密码">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"><span class="required">*</span> 真实姓名</label>
+                                <input type="text" name="real_name" class="form-control" value="<?= htmlspecialchars($row['real_name']) ?>" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label"><span class="required">*</span> 角色</label>
+                                <select name="role" class="form-select" required>
+                                    <option value="admin" <?= $row['role'] === 'admin' ? 'selected' : '' ?>>系统管理员</option>
+                                    <option value="data_admin" <?= $row['role'] === 'data_admin' ? 'selected' : '' ?>>基础数据管理员</option>
+                                    <option value="cs" <?= $row['role'] === 'cs' ? 'selected' : '' ?>>客服</option>
+                                    <option value="reviewer" <?= $row['role'] === 'reviewer' ? 'selected' : '' ?>>审核员</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label class="form-label">联系电话</label><input type="text" name="phone" class="form-control" value="<?= htmlspecialchars($row['phone'] ?? '') ?>"></div>
+                                <div class="form-group"><label class="form-label">电子邮箱</label><input type="email" name="email" class="form-control" value="<?= htmlspecialchars($row['email'] ?? '') ?>"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">状态</label>
+                                <select name="status" class="form-select">
+                                    <option value="1" <?= $row['status'] == 1 ? 'selected' : '' ?>>启用</option>
+                                    <option value="0" <?= $row['status'] == 0 ? 'selected' : '' ?>>禁用</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="text-align:center;margin-top:24px;">
+                            <button type="submit" class="btn btn-primary btn-lg">💾 更新用户</button>
+                            <a href="user" class="btn btn-outline-secondary btn-lg">取消</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <?php include view_path() . 'layout/footer.php'; ?>
+    </div>
+</div>
+</body>
+</html>

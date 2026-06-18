@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= $baseUrl ?>/">
+    <title>订单管理 — OMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrapper">
+    <?php include view_path() . "layout/sidebar.html"; ?>
+    <div class="main-content">
+        <?php include view_path() . 'layout/topbar.php'; ?>
+        <div class="page-content">
+            <?php if ($flash = \think\facade\Session::pull('flash_msg')): ?>
+            <div class="alert alert-<?= \think\facade\Session::pull('flash_type') ?: 'info' ?>"><?= htmlspecialchars($flash) ?></div>
+            <?php endif; ?>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>📋 订单列表</h3>
+                    <?php if (in_array($role, ['admin','cs'])): ?>
+                    <a href="order/add" class="btn btn-primary">➕ 新建订单</a>
+                    <?php endif; ?>
+                </div>
+                <div class="card-body">
+                    <form class="search-bar" method="get">
+                        <input type="text" name="keyword" class="form-control" placeholder="🔍 搜索订单编号/发货人/收货人..." value="<?= htmlspecialchars($keyword ?? '') ?>">
+                        <select name="status" class="form-select" style="width:auto;max-width:150px;">
+                            <option value="">全部状态</option>
+                            <option value="draft" <?= ($status ?? '') === 'draft' ? 'selected' : '' ?>>草稿</option>
+                            <option value="submitted" <?= ($status ?? '') === 'submitted' ? 'selected' : '' ?>>待审核</option>
+                            <option value="approved" <?= ($status ?? '') === 'approved' ? 'selected' : '' ?>>审核通过</option>
+                            <option value="rejected" <?= ($status ?? '') === 'rejected' ? 'selected' : '' ?>>审核不通过</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">搜索</button>
+                        <?php if (!empty($keyword) || !empty($status)): ?><a href="order" class="btn btn-outline-secondary">清除</a><?php endif; ?>
+                    </form>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>订单编号</th><th>客户</th><th>下单日期</th><th>发货人</th><th>收货人</th><th>状态</th><th>创建人</th><th>审核人</th><th>操作</th></tr>
+                            </thead>
+                            <tbody>
+                            <?php foreach ($list as $row): ?>
+                                <tr>
+                                    <td><a href="order/detail/<?= $row['id'] ?>" style="color:#4A6CF7;font-weight:500;"><?= htmlspecialchars($row['order_no']) ?></a></td>
+                                    <td><?= htmlspecialchars($row->customer['name_cn'] ?? $row->customer['short_name'] ?? '') ?></td>
+                                    <td><?= $row['order_date'] ?></td>
+                                    <td><?= htmlspecialchars($row['sender_name'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($row['receiver_name'] ?? '') ?></td>
+                                    <td><span class="badge badge-<?= $row['status'] ?>"><?= statusLabel($row['status']) ?></span></td>
+                                    <td><?= htmlspecialchars($row->creator['real_name'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($row->reviewer['real_name'] ?? '-') ?></td>
+                                    <td>
+                                        <a href="order/detail/<?= $row['id'] ?>" class="btn btn-info btn-sm">详情</a>
+                                        <?php if ($row['status'] === 'draft' && in_array($role, ['admin','cs'])): ?>
+                                        <a href="order/edit/<?= $row['id'] ?>" class="btn btn-warning btn-sm">编辑</a>
+                                        <a href="order/submit/<?= $row['id'] ?>" class="btn btn-success btn-sm" onclick="return confirm('确定提交审核？提交后不可再修改。')">提交审核</a>
+                                        <a href="order/delete/<?= $row['id'] ?>" class="btn btn-outline-danger btn-sm" onclick="return confirm('确定删除该订单？删除后不可恢复。')">删除</a>
+                                        <?php endif; ?>
+                                        <?php if ($row['status'] === 'submitted' && in_array($role, ['admin','reviewer'])): ?>
+                                        <a href="order/review/<?= $row['id'] ?>" class="btn btn-primary btn-sm">审核</a>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <?= $list->render() ?: '' ?>
+                </div>
+            </div>
+        </div>
+        <?php include view_path() . 'layout/footer.php'; ?>
+    </div>
+</div>
+</body>
+</html>

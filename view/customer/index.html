@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= $baseUrl ?>/">
+    <title>客户管理 — OMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrapper">
+    <?php include view_path() . "layout/sidebar.html"; ?>
+    <div class="main-content">
+        <?php include view_path() . 'layout/topbar.php'; ?>
+        <div class="page-content">
+            <?php if ($flash = \think\facade\Session::pull('flash_msg')): ?>
+            <div class="alert alert-<?= \think\facade\Session::pull('flash_type') ?: 'info' ?>"><?= htmlspecialchars($flash) ?></div>
+            <?php endif; ?>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>🏢 客户列表</h3>
+                    <a href="customer/add" class="btn btn-primary">➕ 添加客户</a>
+                </div>
+                <div class="card-body">
+                    <form class="search-bar" method="get" action="customer">
+                        <input type="text" name="keyword" class="form-control" placeholder="🔍 搜索客户名称..." value="<?= htmlspecialchars($keyword ?? '') ?>">
+                        <button type="submit" class="btn btn-primary">搜索</button>
+                        <?php if (!empty($keyword)): ?>
+                        <a href="customer" class="btn btn-outline-secondary">清除</a>
+                        <?php endif; ?>
+                    </form>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th><th>中文名称</th><th>简称</th><th>负责人</th><th>联系电话</th><th>省市区</th><th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            <?php foreach ($list as $row): ?>
+                                <tr>
+                                    <td><?= $row['id'] ?></td>
+                                    <td><a href="customer/detail/<?= $row['id'] ?>" style="color:#4A6CF7;font-weight:500;"><?= htmlspecialchars($row['name_cn']) ?></a></td>
+                                    <td><?= htmlspecialchars($row['short_name'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($row['manager'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($row['manager_phone'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars(($row['province']??'').($row['city']??'').($row['district']??'')) ?></td>
+                                    <td>
+                                        <a href="customer/detail/<?= $row['id'] ?>" class="btn btn-info btn-sm">详情</a>
+                                        <a href="customer/edit/<?= $row['id'] ?>" class="btn btn-warning btn-sm">编辑</a>
+                                        <a href="customer/delete/<?= $row['id'] ?>" class="btn btn-outline-danger btn-sm" onclick="return confirm('确定删除该客户？')">删除</a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <?= $list->render() ?: '' ?>
+                </div>
+            </div>
+        </div>
+        <?php include view_path() . 'layout/footer.php'; ?>
+    </div>
+</div>
+</body>
+</html>

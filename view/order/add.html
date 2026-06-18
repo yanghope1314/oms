@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= $baseUrl ?>/">
+    <title>新建订单 — OMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrapper">
+    <?php include view_path() . "layout/sidebar.html"; ?>
+    <div class="main-content">
+        <?php include view_path() . 'layout/topbar.php'; ?>
+        <div class="page-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>📝 新建订单</h3>
+                    <a href="order" class="btn btn-outline-secondary btn-sm">← 返回</a>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="order/save" id="orderForm">
+                        <div class="form-section">
+                            <div class="form-section-title">🏢 客户信息</div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label"><span class="required">*</span> 选择客户</label>
+                                    <select name="customer_id" class="form-select" required onchange="autoFillSender()">
+                                        <option value="">请选择客户</option>
+                                        <?php foreach ($customers as $c): ?>
+                                        <option value="<?= $c['id'] ?>"
+                                            data-manager="<?= htmlspecialchars($c['manager'] ?? '') ?>"
+                                            data-phone="<?= htmlspecialchars($c['manager_phone'] ?? '') ?>"
+                                            data-address="<?= htmlspecialchars($c['address'] ?? '') ?>"
+                                            data-region="<?= htmlspecialchars(($c['province']??'').($c['city']??'').($c['district']??'')) ?>"
+                                            data-email="<?= htmlspecialchars($c['email'] ?? '') ?>"
+                                        ><?= htmlspecialchars($c['name_cn']) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label"><span class="required">*</span> 下单日期</label>
+                                    <input type="date" name="order_date" class="form-control" value="<?= date('Y-m-d') ?>" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">📤 发货人信息</div>
+                            <div class="form-row">
+                                <div class="form-group"><label class="form-label">发货人</label><input type="text" name="sender_name" id="sender_name" class="form-control"></div>
+                                <div class="form-group"><label class="form-label">联系电话</label><input type="text" name="sender_phone" id="sender_phone" class="form-control"></div>
+                                <div class="form-group"><label class="form-label">发货邮箱</label><input type="email" name="sender_email" id="sender_email" class="form-control"></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label class="form-label">发货地址</label><input type="text" name="sender_address" id="sender_address" class="form-control"></div>
+                                <div class="form-group"><label class="form-label">所在省市区</label><input type="text" name="sender_region" id="sender_region" class="form-control"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">📥 收货人信息</div>
+                            <div class="form-row">
+                                <div class="form-group"><label class="form-label"><span class="required">*</span> 收货人</label><input type="text" name="receiver_name" class="form-control" required></div>
+                                <div class="form-group"><label class="form-label"><span class="required">*</span> 联系电话</label><input type="text" name="receiver_phone" class="form-control" required></div>
+                                <div class="form-group"><label class="form-label">邮箱</label><input type="email" name="receiver_email" class="form-control"></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label class="form-label"><span class="required">*</span> 收货地址</label><input type="text" name="receiver_address" class="form-control" required></div>
+                                <div class="form-group"><label class="form-label">所在省市区</label><input type="text" name="receiver_region" class="form-control"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-title">
+                                📦 货物明细
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="addDetailRow()" style="margin-left:auto;">➕ 添加货物</button>
+                            </div>
+                            <div id="details-container">
+                                <div class="order-detail-row">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label class="form-label"><span class="required">*</span> 货物</label>
+                                            <select name="goods_id[]" class="form-select" required onchange="autoFillGoods(this)">
+                                                <option value="">请选择</option>
+                                                <?php foreach ($goodsList as $g): ?>
+                                                <option value="<?= $g['id'] ?>"
+                                                    data-category="<?= htmlspecialchars($g['category'] ?? '') ?>"
+                                                    data-packaging="<?= htmlspecialchars($g['packaging'] ?? '') ?>"
+                                                    data-unit="<?= htmlspecialchars($g['unit'] ?? '') ?>"
+                                                    data-length="<?= $g['length'] ?>"
+                                                    data-width="<?= $g['width'] ?>"
+                                                    data-height="<?= $g['height'] ?>"
+                                                    data-weight="<?= $g['weight'] ?>"
+                                                    data-temp="<?= $g['temp'] ?>"
+                                                    data-shelflife="<?= $g['shelf_life'] ?>"
+                                                ><?= htmlspecialchars($g['name']) ?> (<?= htmlspecialchars($g['category'] ?? '') ?>)</option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">数量</label>
+                                            <input type="number" name="quantity[]" class="form-control" value="1" min="1" required style="max-width:100px;">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">备注</label>
+                                            <input type="text" name="remark[]" class="form-control" placeholder="可选">
+                                        </div>
+                                    </div>
+                                    <div class="goods-preview" style="font-size:12px;color:#94A3B8;margin-top:6px;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="text-align:center;margin-top:24px;">
+                            <button type="submit" class="btn btn-primary btn-lg">💾 保存订单</button>
+                            <a href="order" class="btn btn-outline-secondary btn-lg">取消</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <?php include view_path() . 'layout/footer.php'; ?>
+    </div>
+</div>
+<script>
+function autoFillSender() {
+    const sel = document.querySelector('[name=customer_id]');
+    const opt = sel.selectedOptions[0];
+    document.getElementById('sender_name').value = opt.dataset.manager || '';
+    document.getElementById('sender_phone').value = opt.dataset.phone || '';
+    document.getElementById('sender_address').value = opt.dataset.address || '';
+    document.getElementById('sender_region').value = opt.dataset.region || '';
+    document.getElementById('sender_email').value = opt.dataset.email || '';
+}
+
+function autoFillGoods(sel) {
+    const opt = sel.selectedOptions[0];
+    const row = sel.closest('.order-detail-row');
+    const preview = row.querySelector('.goods-preview');
+    if (opt.value) {
+        preview.innerHTML = `类型: ${opt.dataset.category} | 包装: ${opt.dataset.packaging} | 尺寸: ${opt.dataset.length}×${opt.dataset.width}×${opt.dataset.height}cm | 重量: ${opt.dataset.weight}kg`;
+    } else {
+        preview.innerHTML = '';
+    }
+}
+
+let detailIndex = 1;
+function addDetailRow() {
+    const goodsOptions = document.querySelector('[name="goods_id[]"]').innerHTML;
+    const html = `<div class="order-detail-row">
+        <button type="button" class="btn-remove-row" onclick="this.parentElement.remove()">×</button>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label"><span class="required">*</span> 货物</label>
+                <select name="goods_id[]" class="form-select" required onchange="autoFillGoods(this)">${goodsOptions}</select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">数量</label>
+                <input type="number" name="quantity[]" class="form-control" value="1" min="1" required style="max-width:100px;">
+            </div>
+            <div class="form-group">
+                <label class="form-label">备注</label>
+                <input type="text" name="remark[]" class="form-control" placeholder="可选">
+            </div>
+        </div>
+        <div class="goods-preview" style="font-size:12px;color:#94A3B8;margin-top:6px;"></div>
+    </div>`;
+    document.getElementById('details-container').insertAdjacentHTML('beforeend', html);
+    detailIndex++;
+}
+</script>
+</body>
+</html>
