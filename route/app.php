@@ -2,10 +2,11 @@
 // Route definitions for OMS
 use think\facade\Route;
 
-// Index / Login
-Route::rule('/',         'Login/index', 'GET|POST');
-Route::rule('/login',    'Login/index', 'GET|POST');
-Route::get('/logout',   'Login/logout');
+// Index / Login / Register
+Route::rule('/',            'Login/index',    'GET|POST');
+Route::rule('/login',       'Login/index',    'GET|POST');
+Route::rule('/register',    'Login/register', 'GET|POST');
+Route::get('/logout',      'Login/logout');
 
 // Dashboard
 Route::get('/dashboard', 'Index/index');

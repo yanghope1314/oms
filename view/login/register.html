@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMS 订单管理系统 — 注册</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+<div class="login-container">
+    <div class="login-logo">
+        <div class="icon">📦</div>
+        <h1>OMS 订单管理系统</h1>
+        <p>仓储与配送服务 · 企业级订单管理平台</p>
+    </div>
+
+    <?php if ($flash = \think\facade\Session::pull('flash_msg')): ?>
+    <div class="alert alert-<?= \think\facade\Session::pull('flash_type') ?: 'info' ?>">
+        <?= htmlspecialchars($flash) ?>
+    </div>
+    <?php endif; ?>
+
+    <form class="login-form" method="post" action="">
+        <div class="mb-3">
+            <label class="form-label"><span style="color:red">*</span> 登录账号</label>
+            <input type="text" name="username" class="form-control" placeholder="英文字母、数字或下划线" required autofocus>
+        </div>
+        <div class="mb-3">
+            <label class="form-label"><span style="color:red">*</span> 真实姓名</label>
+            <input type="text" name="real_name" class="form-control" placeholder="请输入您的姓名" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label"><span style="color:red">*</span> 登录密码</label>
+            <input type="password" name="password" class="form-control" placeholder="至少6位" required minlength="6">
+        </div>
+        <div class="mb-3">
+            <label class="form-label"><span style="color:red">*</span> 确认密码</label>
+            <input type="password" name="password2" class="form-control" placeholder="请再次输入密码" required minlength="6">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">联系电话</label>
+            <input type="text" name="phone" class="form-control" placeholder="选填">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">电子邮箱</label>
+            <input type="email" name="email" class="form-control" placeholder="选填">
+        </div>
+        <button type="submit" class="btn btn-login">注 册</button>
+    </form>
+
+    <div style="margin-top:20px;text-align:center;font-size:13px;color:#94A3B8;">
+        <p>已有账号？<a href="login" style="color:#6366F1;">立即登录</a></p>
+        <p style="margin-top:8px;font-size:11px;">注册即获得客服权限，可创建和管理订单</p>
+    </div>
+</div>
+</body>
+</html>
