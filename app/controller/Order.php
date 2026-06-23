@@ -82,26 +82,31 @@ class Order extends BaseController
         // Save order details
         $goodsIds  = input('post.goods_id/a', []);
         $quantities = input('post.quantity/a', []);
+        $unitPrices = input('post.unit_price/a', []);
         $remarks    = input('post.remark/a', []);
         foreach ($goodsIds as $i => $gid) {
             if (empty($gid)) continue;
             $goods = GoodsModel::find($gid);
             if ($goods) {
+                $qty = (int)($quantities[$i] ?? 1);
+                $up  = floatval($unitPrices[$i] ?? $goods->unit_price ?? 0);
                 OrderDetail::create([
-                    'order_id'   => $order->id,
-                    'goods_id'   => $goods->id,
-                    'goods_name' => $goods->name,
-                    'category'   => $goods->category,
-                    'packaging'  => $goods->packaging,
-                    'unit'       => $goods->unit,
-                    'length'     => $goods->length,
-                    'width'      => $goods->width,
-                    'height'     => $goods->height,
-                    'weight'     => $goods->weight,
-                    'temp'       => $goods->temp,
-                    'shelf_life' => $goods->shelf_life,
-                    'quantity'   => (int)($quantities[$i] ?? 1),
-                    'remark'     => $remarks[$i] ?? '',
+                    'order_id'    => $order->id,
+                    'goods_id'    => $goods->id,
+                    'goods_name'  => $goods->name,
+                    'category'    => $goods->category,
+                    'packaging'   => $goods->packaging,
+                    'unit'        => $goods->unit,
+                    'length'      => $goods->length,
+                    'width'       => $goods->width,
+                    'height'      => $goods->height,
+                    'weight'      => $goods->weight,
+                    'temp'        => $goods->temp,
+                    'shelf_life'  => $goods->shelf_life,
+                    'quantity'    => $qty,
+                    'unit_price'  => $up,
+                    'total_price' => round($up * $qty, 2),
+                    'remark'      => $remarks[$i] ?? '',
                 ]);
             }
         }
@@ -151,26 +156,31 @@ class Order extends BaseController
         OrderDetail::where('order_id', $id)->delete();
         $goodsIds  = input('post.goods_id/a', []);
         $quantities = input('post.quantity/a', []);
+        $unitPrices = input('post.unit_price/a', []);
         $remarks    = input('post.remark/a', []);
         foreach ($goodsIds as $i => $gid) {
             if (empty($gid)) continue;
             $goods = GoodsModel::find($gid);
             if ($goods) {
+                $qty = (int)($quantities[$i] ?? 1);
+                $up  = floatval($unitPrices[$i] ?? $goods->unit_price ?? 0);
                 OrderDetail::create([
-                    'order_id'   => $order->id,
-                    'goods_id'   => $goods->id,
-                    'goods_name' => $goods->name,
-                    'category'   => $goods->category,
-                    'packaging'  => $goods->packaging,
-                    'unit'       => $goods->unit,
-                    'length'     => $goods->length,
-                    'width'      => $goods->width,
-                    'height'     => $goods->height,
-                    'weight'     => $goods->weight,
-                    'temp'       => $goods->temp,
-                    'shelf_life' => $goods->shelf_life,
-                    'quantity'   => (int)($quantities[$i] ?? 1),
-                    'remark'     => $remarks[$i] ?? '',
+                    'order_id'    => $order->id,
+                    'goods_id'    => $goods->id,
+                    'goods_name'  => $goods->name,
+                    'category'    => $goods->category,
+                    'packaging'   => $goods->packaging,
+                    'unit'        => $goods->unit,
+                    'length'      => $goods->length,
+                    'width'       => $goods->width,
+                    'height'      => $goods->height,
+                    'weight'      => $goods->weight,
+                    'temp'        => $goods->temp,
+                    'shelf_life'  => $goods->shelf_life,
+                    'quantity'    => $qty,
+                    'unit_price'  => $up,
+                    'total_price' => round($up * $qty, 2),
+                    'remark'      => $remarks[$i] ?? '',
                 ]);
             }
         }

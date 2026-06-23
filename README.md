@@ -45,12 +45,14 @@
 - 货物基本信息 CRUD（名称、类型、包装、规格参数、存储条件）
 - 规格参数：长 × 宽 × 高（cm）、重量（kg）
 - 存储条件：保鲜温度（℃）、保质期（天）
+- **单价**（元），订单中选择货物后自动填充
 - 模糊搜索（按名称 / 类型）
 
 ### 4. 订单管理（核心模块）
 - **订单工作流**：草稿 → 提交审核 → 审核通过 / 审核不通过
 - 客服创建订单：选择客户后 **JS 自动填充**发货人信息，选择货物后**自动显示规格预览**
-- 动态添加 / 删除订单货物明细行
+- 货物明细每行自动填充**单价**（从货物主数据读取），**实时计算小计金额**（数量 × 单价）
+- 动态添加 / 删除订单货物明细行，每行独立显示单价、小计
 - 订单编辑：仅草稿状态可编辑，客服只能编辑自己的订单
 - 订单提交：草稿提交后变为待审核状态，客服不可再修改
 - 终态保护：审核通过/不通过的订单任何人不可修改
@@ -91,9 +93,9 @@
 | `oms_user` | 系统用户 | username, password(bcrypt), role(ENUM), status |
 | `oms_customer` | 客户基本信息 | name_cn, name_en, short_name, 省市区, 负责人, 银行信息 |
 | `oms_customer_contact` | 客户联系人 | customer_id(FK), name, title, mobile, phone, fax, email |
-| `oms_goods` | 货物基本信息 | name, category, packaging, 尺寸, 重量, 保鲜温度, 保质期 |
+| `oms_goods` | 货物基本信息 | name, category, packaging, 尺寸, 重量, 保鲜温度, 保质期, **unit_price** |
 | `oms_order` | 订单信息 | order_no(UNIQUE), customer_id(FK), 发货/收货信息, status(ENUM), 审核字段 |
-| `oms_order_detail` | 订单货物明细 | order_id(FK), goods_id(FK), 货物快照字段, quantity |
+| `oms_order_detail` | 订单货物明细 | order_id(FK), goods_id(FK), 货物快照字段, quantity, **unit_price**, **total_price** |
 
 > **设计亮点**：订单明细表保存货物信息的**快照**（goods_name, category, packaging, 尺寸, 重量等），而非仅引用 goods_id。这确保历史订单数据不受后续货物信息修改的影响，保证数据的历史一致性。
 
@@ -237,8 +239,8 @@ oms/
 
 ### 前端交互
 - 选择客户自动填充发货信息（JavaScript 联动）
-- 选择货物自动显示规格预览
-- 联系人 / 货物明细动态添加删除
+- 选择货物自动显示规格预览和**自动填充单价**
+- 联系人 / 货物明细动态添加删除，**实时计算订单金额**
 
 ---
 
@@ -249,6 +251,7 @@ oms/
 3. **角色枚举**：`user.role` 使用 MySQL ENUM 类型明确定义四种角色
 4. **密码安全**：使用 `password_hash(PASSWORD_BCRYPT)` 加密存储
 5. **级联删除**：订单删除时自动删除订单明细（`ON DELETE CASCADE`）
+6. **价格支持**：货物主数据维护单价，订单明细自动填充并实时计算小计金额（前端 JS + 后端计算双保险）
 
 ---
 

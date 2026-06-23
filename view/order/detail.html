@@ -74,7 +74,7 @@
                         <h4 style="font-size:14px;font-weight:600;color:#64748B;margin-bottom:12px;">📦 货物明细</h4>
                         <div class="table-container">
                             <table>
-                                <thead><tr><th>货物名称</th><th>类型</th><th>包装</th><th>单位</th><th>尺寸(cm)</th><th>重量(kg)</th><th>保质期(天)</th><th>数量</th><th>备注</th></tr></thead>
+                                <thead><tr><th>货物名称</th><th>类型</th><th>包装</th><th>单位</th><th>数量</th><th>单价(元)</th><th>金额(元)</th><th>备注</th></tr></thead>
                                 <tbody>
                                 <?php foreach ($row->details as $d): ?>
                                 <tr>
@@ -82,10 +82,9 @@
                                     <td><?= htmlspecialchars($d['category'] ?? '-') ?></td>
                                     <td><?= htmlspecialchars($d['packaging'] ?? '-') ?></td>
                                     <td><?= htmlspecialchars($d['unit'] ?? '-') ?></td>
-                                    <td><?= $d['length'] ?>×<?= $d['width'] ?>×<?= $d['height'] ?></td>
-                                    <td><?= $d['weight'] ?></td>
-                                    <td><?= $d['shelf_life'] ?? '-' ?></td>
                                     <td><strong><?= $d['quantity'] ?></strong></td>
+                                    <td>¥<?= number_format($d['unit_price'] ?? 0, 2) ?></td>
+                                    <td><strong style="color:#2563EB;">¥<?= number_format($d['total_price'] ?? 0, 2) ?></strong></td>
                                     <td><?= htmlspecialchars($d['remark'] ?? '') ?></td>
                                 </tr>
                                 <?php endforeach; ?>

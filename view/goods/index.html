@@ -29,7 +29,7 @@
                     </form>
                     <div class="table-container">
                         <table>
-                            <thead><tr><th>#</th><th>货物名称</th><th>类型</th><th>包装</th><th>单位</th><th>尺寸(cm)</th><th>重量(kg)</th><th>保鲜温度</th><th>操作</th></tr></thead>
+                            <thead><tr><th>#</th><th>货物名称</th><th>类型</th><th>包装</th><th>单位</th><th>单价</th><th>保鲜温度</th><th>操作</th></tr></thead>
                             <tbody>
                             <?php foreach ($list as $row): ?>
                                 <tr>
@@ -41,6 +41,7 @@
                                     <td><?= $row['length'] ?>×<?= $row['width'] ?>×<?= $row['height'] ?></td>
                                     <td><?= $row['weight'] ?></td>
                                     <td><?= $row['temp'] !== null ? $row['temp'].'℃' : '-' ?></td>
+                                    <td>¥<?= number_format($row['unit_price'] ?? 0, 2) ?></td>
                                     <td>
                                         <a href="goods/edit/<?= $row['id'] ?>" class="btn btn-warning btn-sm">编辑</a>
                                         <a href="goods/delete/<?= $row['id'] ?>" class="btn btn-outline-danger btn-sm" onclick="return confirm('确定删除？')">删除</a>

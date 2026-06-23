@@ -80,6 +80,7 @@ CREATE TABLE `oms_goods` (
     `weight`        DECIMAL(10,2) DEFAULT NULL COMMENT '单位重量(kg)',
     `temp`          DECIMAL(5,1)  DEFAULT NULL COMMENT '保鲜温度(℃)',
     `shelf_life`    INT           DEFAULT NULL COMMENT '保质期(天)',
+    `unit_price`    DECIMAL(10,2) DEFAULT NULL COMMENT '单价(元)',
     `status`        TINYINT(1)    NOT NULL DEFAULT 1 COMMENT '状态 1正常 0停用',
     `create_time`   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `update_time`   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -139,6 +140,8 @@ CREATE TABLE `oms_order_detail` (
     `temp`          DECIMAL(5,1)  DEFAULT NULL COMMENT '保鲜温度(快照)',
     `shelf_life`    INT           DEFAULT NULL COMMENT '保质期(快照)',
     `quantity`      INT UNSIGNED NOT NULL DEFAULT 1 COMMENT '数量',
+    `unit_price`    DECIMAL(10,2) DEFAULT NULL COMMENT '单价(快照)',
+    `total_price`   DECIMAL(12,2) DEFAULT NULL COMMENT '小计金额(快照)',
     `remark`        VARCHAR(255) DEFAULT NULL COMMENT '备注',
     FOREIGN KEY (`order_id`) REFERENCES `oms_order`(`id`) ON DELETE CASCADE,
     FOREIGN KEY (`goods_id`) REFERENCES `oms_goods`(`id`)
@@ -201,6 +204,8 @@ SELECT
     od.packaging,
     od.unit,
     od.quantity,
+    od.unit_price,
+    od.total_price,
     od.length,
     od.width,
     od.height,
@@ -239,12 +244,12 @@ INSERT INTO `oms_customer_contact` (`customer_id`, `name`, `title`, `mobile`, `p
 (3, '陈强', '物流经理', '13902130004', '021-50987655', NULL, 'chenqiang@ocean-freight.com');
 
 -- Sample goods
-INSERT INTO `oms_goods` (`name`, `category`, `packaging`, `unit`, `length`, `width`, `height`, `weight`, `temp`, `shelf_life`) VALUES
-('冷冻三文鱼', '冷冻食品', '泡沫箱', '箱', 60.00, 40.00, 30.00, 25.00, -18.0, 180),
-('精密电子元件', '电子产品', '防静电箱', '箱', 50.00, 35.00, 25.00, 8.00, 22.0, 365),
-('品牌运动鞋', '服装鞋帽', '纸箱', '箱', 70.00, 50.00, 40.00, 15.00, NULL, NULL),
-('医用口罩', '医疗器械', '纸箱', '箱', 45.00, 35.00, 30.00, 5.00, NULL, 730),
-('有机蔬菜', '生鲜食品', '保温箱', '箱', 55.00, 40.00, 35.00, 20.00, 4.0, 7);
+INSERT INTO `oms_goods` (`name`, `category`, `packaging`, `unit`, `length`, `width`, `height`, `weight`, `temp`, `shelf_life`, `unit_price`) VALUES
+('冷冻三文鱼', '冷冻食品', '泡沫箱', '箱', 60.00, 40.00, 30.00, 25.00, -18.0, 180, 850.00),
+('精密电子元件', '电子产品', '防静电箱', '箱', 50.00, 35.00, 25.00, 8.00, 22.0, 365, 12000.00),
+('品牌运动鞋', '服装鞋帽', '纸箱', '箱', 70.00, 50.00, 40.00, 15.00, NULL, NULL, 3200.00),
+('医用口罩', '医疗器械', '纸箱', '箱', 45.00, 35.00, 30.00, 5.00, NULL, 730, 1800.00),
+('有机蔬菜', '生鲜食品', '保温箱', '箱', 55.00, 40.00, 35.00, 20.00, 4.0, 7, 420.00);
 
 -- Sample order
 INSERT INTO `oms_order` (`order_no`, `customer_id`, `order_date`, `sender_name`, `sender_phone`, `sender_address`, `sender_region`, `sender_email`, `receiver_name`, `receiver_phone`, `receiver_address`, `receiver_region`, `receiver_email`, `status`, `created_by`) VALUES
@@ -252,8 +257,8 @@ INSERT INTO `oms_order` (`order_no`, `customer_id`, `order_date`, `sender_name`,
 ('OMS202605290002', 2, '2026-05-29', '李明', '13902420002', '沈阳市铁西区建设大路200号', '辽宁省沈阳市铁西区', 'liming@shengda.com', '孙丽', '13802020006', '广州市天河区体育西路120号', '广东省广州市天河区', 'sunli@example.com', 'submitted', 3);
 
 -- Sample order details
-INSERT INTO `oms_order_detail` (`order_id`, `goods_id`, `goods_name`, `category`, `packaging`, `unit`, `length`, `width`, `height`, `weight`, `temp`, `shelf_life`, `quantity`) VALUES
-(1, 1, '冷冻三文鱼', '冷冻食品', '泡沫箱', '箱', 60.00, 40.00, 30.00, 25.00, -18.0, 180, 10),
-(1, 3, '品牌运动鞋', '服装鞋帽', '纸箱', '箱', 70.00, 50.00, 40.00, 15.00, NULL, NULL, 5),
-(2, 2, '精密电子元件', '电子产品', '防静电箱', '箱', 50.00, 35.00, 25.00, 8.00, 22.0, 365, 20),
-(2, 4, '医用口罩', '医疗器械', '纸箱', '箱', 45.00, 35.00, 30.00, 5.00, NULL, 730, 50);
+INSERT INTO `oms_order_detail` (`order_id`, `goods_id`, `goods_name`, `category`, `packaging`, `unit`, `length`, `width`, `height`, `weight`, `temp`, `shelf_life`, `quantity`, `unit_price`, `total_price`) VALUES
+(1, 1, '冷冻三文鱼', '冷冻食品', '泡沫箱', '箱', 60.00, 40.00, 30.00, 25.00, -18.0, 180, 10, 850.00, 8500.00),
+(1, 3, '品牌运动鞋', '服装鞋帽', '纸箱', '箱', 70.00, 50.00, 40.00, 15.00, NULL, NULL, 5, 3200.00, 16000.00),
+(2, 2, '精密电子元件', '电子产品', '防静电箱', '箱', 50.00, 35.00, 25.00, 8.00, 22.0, 365, 20, 12000.00, 240000.00),
+(2, 4, '医用口罩', '医疗器械', '纸箱', '箱', 45.00, 35.00, 30.00, 5.00, NULL, 730, 50, 1800.00, 90000.00);

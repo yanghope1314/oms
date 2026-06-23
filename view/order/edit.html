@@ -90,11 +90,15 @@
                                             <select name="goods_id[]" class="form-select" required onchange="autoFillGoods(this)">
                                                 <option value="">请选择</option>
                                                 <?php foreach ($goodsList as $g): ?>
-                                                <option value="<?= $g['id'] ?>" data-category="<?= htmlspecialchars($g['category'] ?? '') ?>" data-packaging="<?= htmlspecialchars($g['packaging'] ?? '') ?>" data-unit="<?= htmlspecialchars($g['unit'] ?? '') ?>" data-length="<?= $g['length'] ?>" data-width="<?= $g['width'] ?>" data-height="<?= $g['height'] ?>" data-weight="<?= $g['weight'] ?>" data-temp="<?= $g['temp'] ?>" data-shelflife="<?= $g['shelf_life'] ?>"><?= htmlspecialchars($g['name']) ?></option>
+                                                <option value="<?= $g['id'] ?>" data-category="<?= htmlspecialchars($g['category'] ?? '') ?>" data-packaging="<?= htmlspecialchars($g['packaging'] ?? '') ?>" data-unit="<?= htmlspecialchars($g['unit'] ?? '') ?>" data-length="<?= $g['length'] ?>" data-width="<?= $g['width'] ?>" data-height="<?= $g['height'] ?>" data-weight="<?= $g['weight'] ?>" data-temp="<?= $g['temp'] ?>" data-shelflife="<?= $g['shelf_life'] ?>" data-price="<?= $g['unit_price'] ?? '' ?>"><?= htmlspecialchars($g['name']) ?></option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </div>
-                                        <div class="form-group"><label class="form-label">数量</label><input type="number" name="quantity[]" class="form-control" value="1" min="1" required style="max-width:100px;"></div>
+                                        <div class="form-group"><label class="form-label">数量</label><input type="number" name="quantity[]" class="form-control qty-input" value="1" min="1" required style="max-width:100px;"></div>
+                                        <div class="form-group"><label class="form-label">单价(元)</label><input type="number" name="unit_price[]" class="form-control price-input" step="0.01" min="0" placeholder="自动" style="max-width:120px;"></div>
+                                        <div class="form-group"><label class="form-label">小计</label><span class="subtotal-display" style="line-height:38px;font-weight:600;color:#2563EB;">0.00</span></div>
+                                    </div>
+                                    <div class="form-row" style="margin-top:4px;">
                                         <div class="form-group"><label class="form-label">备注</label><input type="text" name="remark[]" class="form-control"></div>
                                     </div>
                                 </div>
@@ -108,11 +112,15 @@
                                             <select name="goods_id[]" class="form-select" required onchange="autoFillGoods(this)">
                                                 <?php foreach ($goodsList as $g): ?>
                                                 <option value="<?= $g['id'] ?>" <?= $g['id'] == $d['goods_id'] ? 'selected' : '' ?>
-                                                    data-category="<?= htmlspecialchars($g['category'] ?? '') ?>" data-packaging="<?= htmlspecialchars($g['packaging'] ?? '') ?>" data-unit="<?= htmlspecialchars($g['unit'] ?? '') ?>" data-length="<?= $g['length'] ?>" data-width="<?= $g['width'] ?>" data-height="<?= $g['height'] ?>" data-weight="<?= $g['weight'] ?>" data-temp="<?= $g['temp'] ?>" data-shelflife="<?= $g['shelf_life'] ?>"><?= htmlspecialchars($g['name']) ?></option>
+                                                    data-category="<?= htmlspecialchars($g['category'] ?? '') ?>" data-packaging="<?= htmlspecialchars($g['packaging'] ?? '') ?>" data-unit="<?= htmlspecialchars($g['unit'] ?? '') ?>" data-length="<?= $g['length'] ?>" data-width="<?= $g['width'] ?>" data-height="<?= $g['height'] ?>" data-weight="<?= $g['weight'] ?>" data-temp="<?= $g['temp'] ?>" data-shelflife="<?= $g['shelf_life'] ?>" data-price="<?= $g['unit_price'] ?? '' ?>"><?= htmlspecialchars($g['name']) ?></option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </div>
-                                        <div class="form-group"><label class="form-label">数量</label><input type="number" name="quantity[]" class="form-control" value="<?= $d['quantity'] ?>" min="1" required style="max-width:100px;"></div>
+                                        <div class="form-group"><label class="form-label">数量</label><input type="number" name="quantity[]" class="form-control qty-input" value="<?= $d['quantity'] ?>" min="1" required style="max-width:100px;"></div>
+                                        <div class="form-group"><label class="form-label">单价(元)</label><input type="number" name="unit_price[]" class="form-control price-input" step="0.01" min="0" value="<?= $d['unit_price'] ?? '' ?>" placeholder="自动" style="max-width:120px;"></div>
+                                        <div class="form-group"><label class="form-label">小计</label><span class="subtotal-display" style="line-height:38px;font-weight:600;color:#2563EB;"><?= number_format(($d['unit_price'] ?? 0) * $d['quantity'], 2) ?></span></div>
+                                    </div>
+                                    <div class="form-row" style="margin-top:4px;">
                                         <div class="form-group"><label class="form-label">备注</label><input type="text" name="remark[]" class="form-control" value="<?= htmlspecialchars($d['remark'] ?? '') ?>"></div>
                                     </div>
                                 </div>
@@ -146,10 +154,26 @@ function autoFillGoods(sel) {
     const row = sel.closest('.order-detail-row');
     let preview = row.querySelector('.goods-preview');
     if (!preview) { preview = document.createElement('div'); preview.className = 'goods-preview'; preview.style.cssText = 'font-size:12px;color:#94A3B8;margin-top:6px;'; row.appendChild(preview); }
+    const priceInput = row.querySelector('.price-input');
     if (opt.value) {
         preview.innerHTML = `类型: ${opt.dataset.category} | 包装: ${opt.dataset.packaging} | 尺寸: ${opt.dataset.length}×${opt.dataset.width}×${opt.dataset.height}cm | 重量: ${opt.dataset.weight}kg`;
+        if (priceInput && opt.dataset.price && !priceInput.value) {
+            priceInput.value = opt.dataset.price;
+            updateSubtotal(row);
+        }
     } else { preview.innerHTML = ''; }
 }
+function updateSubtotal(row) {
+    const qty = parseFloat(row.querySelector('.qty-input')?.value) || 0;
+    const price = parseFloat(row.querySelector('.price-input')?.value) || 0;
+    const display = row.querySelector('.subtotal-display');
+    if (display) display.textContent = (qty * price).toFixed(2);
+}
+document.addEventListener('input', function(e) {
+    if (e.target.matches('.qty-input, .price-input')) {
+        updateSubtotal(e.target.closest('.order-detail-row'));
+    }
+});
 let detailCounter = <?= count($details ?? []) ?: 1 ?>;
 function addDetailRow() {
     const goodsOptions = document.querySelector('[name="goods_id[]"]').innerHTML;
@@ -157,7 +181,11 @@ function addDetailRow() {
         <button type="button" class="btn-remove-row" onclick="this.parentElement.remove()">×</button>
         <div class="form-row">
             <div class="form-group"><label class="form-label"><span class="required">*</span> 货物</label><select name="goods_id[]" class="form-select" required onchange="autoFillGoods(this)">${goodsOptions}</select></div>
-            <div class="form-group"><label class="form-label">数量</label><input type="number" name="quantity[]" class="form-control" value="1" min="1" required style="max-width:100px;"></div>
+            <div class="form-group"><label class="form-label">数量</label><input type="number" name="quantity[]" class="form-control qty-input" value="1" min="1" required style="max-width:100px;"></div>
+            <div class="form-group"><label class="form-label">单价(元)</label><input type="number" name="unit_price[]" class="form-control price-input" step="0.01" min="0" placeholder="自动" style="max-width:120px;"></div>
+            <div class="form-group"><label class="form-label">小计</label><span class="subtotal-display" style="line-height:38px;font-weight:600;color:#2563EB;">0.00</span></div>
+        </div>
+        <div class="form-row" style="margin-top:4px;">
             <div class="form-group"><label class="form-label">备注</label><input type="text" name="remark[]" class="form-control"></div>
         </div></div>`;
     document.getElementById('details-container').insertAdjacentHTML('beforeend', html);

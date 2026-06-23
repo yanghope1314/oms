@@ -71,15 +71,15 @@
                             <h4 style="font-size:14px;font-weight:600;color:#64748B;margin-bottom:12px;">📦 货物明细</h4>
                             <div class="table-container">
                                 <table>
-                                    <thead><tr><th>货物名称</th><th>类型</th><th>数量</th><th>尺寸</th><th>重量</th></tr></thead>
+                                    <thead><tr><th>货物名称</th><th>类型</th><th>数量</th><th>单价</th><th>金额</th></tr></thead>
                                     <tbody>
                                     <?php foreach ($row->details as $d): ?>
                                     <tr>
                                         <td><strong><?= htmlspecialchars($d['goods_name']) ?></strong></td>
                                         <td><?= htmlspecialchars($d['category'] ?? '') ?></td>
                                         <td><?= $d['quantity'] ?></td>
-                                        <td><?= $d['length'] ?>×<?= $d['width'] ?>×<?= $d['height'] ?></td>
-                                        <td><?= $d['weight'] ?>kg</td>
+                                        <td>¥<?= number_format($d['unit_price'] ?? 0, 2) ?></td>
+                                        <td><strong>¥<?= number_format($d['total_price'] ?? 0, 2) ?></strong></td>
                                     </tr>
                                     <?php endforeach; ?>
                                     </tbody>
