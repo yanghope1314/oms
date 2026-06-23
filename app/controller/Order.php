@@ -89,7 +89,7 @@ class Order extends BaseController
             $goods = GoodsModel::find($gid);
             if ($goods) {
                 $qty = (int)($quantities[$i] ?? 1);
-                $up  = floatval($unitPrices[$i] ?? $goods->unit_price ?? 0);
+                $up  = ($unitPrices[$i] ?? '') !== '' ? floatval($unitPrices[$i]) : floatval($goods->unit_price ?? 0);
                 OrderDetail::create([
                     'order_id'    => $order->id,
                     'goods_id'    => $goods->id,
@@ -163,7 +163,7 @@ class Order extends BaseController
             $goods = GoodsModel::find($gid);
             if ($goods) {
                 $qty = (int)($quantities[$i] ?? 1);
-                $up  = floatval($unitPrices[$i] ?? $goods->unit_price ?? 0);
+                $up  = ($unitPrices[$i] ?? '') !== '' ? floatval($unitPrices[$i]) : floatval($goods->unit_price ?? 0);
                 OrderDetail::create([
                     'order_id'    => $order->id,
                     'goods_id'    => $goods->id,
