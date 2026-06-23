@@ -16,7 +16,7 @@ class Customer extends BaseController
         $this->requireRole(['admin', 'data_admin']);
 
         $keyword = input('get.keyword', '');
-        $query = CustomerModel::with('contacts');
+        $query = CustomerModel::where('status', 1)->with('contacts');
         if (!empty($keyword)) {
             $query->where('name_cn|name_en|short_name', 'like', "%{$keyword}%");
         }
