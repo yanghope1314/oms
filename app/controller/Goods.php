@@ -37,7 +37,21 @@ class Goods extends BaseController
     public function save()
     {
         $this->requireRole(['admin', 'data_admin']);
-        GoodsModel::create(input('post.'));
+        $post = input('post.');
+        $saveData = [
+            'name'       => $post['name'] ?? '',
+            'category'   => $post['category'] ?? null,
+            'packaging'  => $post['packaging'] ?? null,
+            'unit'       => $post['unit'] ?? null,
+            'length'     => ($post['length'] ?? '') !== '' ? $post['length'] : null,
+            'width'      => ($post['width'] ?? '') !== '' ? $post['width'] : null,
+            'height'     => ($post['height'] ?? '') !== '' ? $post['height'] : null,
+            'weight'     => ($post['weight'] ?? '') !== '' ? $post['weight'] : null,
+            'temp'       => ($post['temp'] ?? '') !== '' ? $post['temp'] : null,
+            'shelf_life' => ($post['shelf_life'] ?? '') !== '' ? (int)$post['shelf_life'] : null,
+            'unit_price' => ($post['unit_price'] ?? '') !== '' ? floatval($post['unit_price']) : null,
+        ];
+        GoodsModel::create($saveData);
         $this->redirectWith('/goods', '货物添加成功', 'success');
     }
 
@@ -62,7 +76,21 @@ class Goods extends BaseController
         if ($goods->isEmpty()) {
             $this->redirectWith('/goods', '货物不存在', 'error');
         }
-        $goods->save(input('post.'));
+        $post = input('post.');
+        $saveData = [
+            'name'       => $post['name'] ?? '',
+            'category'   => $post['category'] ?? null,
+            'packaging'  => $post['packaging'] ?? null,
+            'unit'       => $post['unit'] ?? null,
+            'length'     => $post['length'] !== '' ? $post['length'] : null,
+            'width'      => $post['width'] !== '' ? $post['width'] : null,
+            'height'     => $post['height'] !== '' ? $post['height'] : null,
+            'weight'     => $post['weight'] !== '' ? $post['weight'] : null,
+            'temp'       => ($post['temp'] ?? '') !== '' ? $post['temp'] : null,
+            'shelf_life' => ($post['shelf_life'] ?? '') !== '' ? (int)$post['shelf_life'] : null,
+            'unit_price' => ($post['unit_price'] ?? '') !== '' ? floatval($post['unit_price']) : null,
+        ];
+        $goods->save($saveData);
         $this->redirectWith('/goods', '货物更新成功', 'success');
     }
 
