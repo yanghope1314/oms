@@ -8,7 +8,7 @@ use think\Model;
 class OrderDetail extends Model
 {
     protected $name = 'order_detail';
-    public $timestamps = false;
+    protected $autoWriteTimestamp = false;
 
     public function order()
     {

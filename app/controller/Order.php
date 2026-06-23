@@ -59,59 +59,77 @@ class Order extends BaseController
     {
         $this->requireRole(['admin', 'cs']);
         $data = input('post.');
-        $orderNo = OrderModel::generateOrderNo();
 
-        $order = OrderModel::create([
-            'order_no'        => $orderNo,
-            'customer_id'     => $data['customer_id'] ?? 0,
-            'order_date'      => $data['order_date'] ?? date('Y-m-d'),
-            'sender_name'     => $data['sender_name'] ?? '',
-            'sender_phone'    => $data['sender_phone'] ?? '',
-            'sender_address'  => $data['sender_address'] ?? '',
-            'sender_region'   => $data['sender_region'] ?? '',
-            'sender_email'    => $data['sender_email'] ?? '',
-            'receiver_name'   => $data['receiver_name'] ?? '',
-            'receiver_phone'  => $data['receiver_phone'] ?? '',
-            'receiver_address'=> $data['receiver_address'] ?? '',
-            'receiver_region' => $data['receiver_region'] ?? '',
-            'receiver_email'  => $data['receiver_email'] ?? '',
-            'status'          => 'draft',
-            'created_by'      => $this->user['id'],
-        ]);
-
-        // Save order details
-        $goodsIds  = input('post.goods_id/a', []);
-        $quantities = input('post.quantity/a', []);
-        $unitPrices = input('post.unit_price/a', []);
-        $remarks    = input('post.remark/a', []);
-        foreach ($goodsIds as $i => $gid) {
-            if (empty($gid)) continue;
-            $goods = GoodsModel::find($gid);
-            if ($goods) {
-                $qty = (int)($quantities[$i] ?? 1);
-                $up  = ($unitPrices[$i] ?? '') !== '' ? floatval($unitPrices[$i]) : floatval($goods->unit_price ?? 0);
-                OrderDetail::create([
-                    'order_id'    => $order->id,
-                    'goods_id'    => $goods->id,
-                    'goods_name'  => $goods->name,
-                    'category'    => $goods->category,
-                    'packaging'   => $goods->packaging,
-                    'unit'        => $goods->unit,
-                    'length'      => $goods->length,
-                    'width'       => $goods->width,
-                    'height'      => $goods->height,
-                    'weight'      => $goods->weight,
-                    'temp'        => $goods->temp,
-                    'shelf_life'  => $goods->shelf_life,
-                    'quantity'    => $qty,
-                    'unit_price'  => $up,
-                    'total_price' => round($up * $qty, 2),
-                    'remark'      => $remarks[$i] ?? '',
-                ]);
-            }
+        // Server-side validation
+        $customerId = intval($data['customer_id'] ?? 0);
+        if ($customerId <= 0) {
+            $this->redirectWith('/order/add', '请选择一个客户', 'error');
+        }
+        $receiverName = trim($data['receiver_name'] ?? '');
+        if ($receiverName === '') {
+            $this->redirectWith('/order/add', '请填写收货人姓名', 'error');
+        }
+        $receiverAddress = trim($data['receiver_address'] ?? '');
+        if ($receiverAddress === '') {
+            $this->redirectWith('/order/add', '请填写收货地址', 'error');
         }
 
-        $this->redirectWith('/order', '订单 ' . $orderNo . ' 创建成功', 'success');
+        try {
+            $orderNo = OrderModel::generateOrderNo();
+            $order = OrderModel::create([
+                'order_no'        => $orderNo,
+                'customer_id'     => $customerId,
+                'order_date'      => $data['order_date'] ?? date('Y-m-d'),
+                'sender_name'     => $data['sender_name'] ?? '',
+                'sender_phone'    => $data['sender_phone'] ?? '',
+                'sender_address'  => $data['sender_address'] ?? '',
+                'sender_region'   => $data['sender_region'] ?? '',
+                'sender_email'    => $data['sender_email'] ?? '',
+                'receiver_name'   => $receiverName,
+                'receiver_phone'  => $data['receiver_phone'] ?? '',
+                'receiver_address'=> $receiverAddress,
+                'receiver_region' => $data['receiver_region'] ?? '',
+                'receiver_email'  => $data['receiver_email'] ?? '',
+                'status'          => 'draft',
+                'created_by'      => $this->user['id'],
+            ]);
+
+            // Save order details
+            $goodsIds   = input('post.goods_id/a', []);
+            $quantities = input('post.quantity/a', []);
+            $unitPrices = input('post.unit_price/a', []);
+            $remarks    = input('post.remark/a', []);
+            foreach ($goodsIds as $i => $gid) {
+                if (empty($gid)) continue;
+                $goods = GoodsModel::find($gid);
+                if ($goods) {
+                    $qty = (int)($quantities[$i] ?? 1);
+                    $up  = ($unitPrices[$i] ?? '') !== '' ? floatval($unitPrices[$i]) : floatval($goods->unit_price ?? 0);
+                    OrderDetail::create([
+                        'order_id'    => $order->id,
+                        'goods_id'    => $goods->id,
+                        'goods_name'  => $goods->name,
+                        'category'    => $goods->category,
+                        'packaging'   => $goods->packaging,
+                        'unit'        => $goods->unit,
+                        'length'      => $goods->length,
+                        'width'       => $goods->width,
+                        'height'      => $goods->height,
+                        'weight'      => $goods->weight,
+                        'temp'        => $goods->temp,
+                        'shelf_life'  => $goods->shelf_life,
+                        'quantity'    => $qty,
+                        'unit_price'  => $up,
+                        'total_price' => round($up * $qty, 2),
+                        'remark'      => $remarks[$i] ?? '',
+                    ]);
+                }
+            }
+
+            $this->redirectWith('/order', '订单 ' . $orderNo . ' 创建成功', 'success');
+        } catch (\Exception $e) {
+            $this->redirectWith('/order/add', '保存失败：' . $e->getMessage(), 'error');
+        }
     }
 
     /** Edit order (only draft status) */
@@ -150,42 +168,46 @@ class Order extends BaseController
             $this->redirectWith('/order', '您只能编辑自己的订单', 'error');
         }
 
-        $order->save(input('post.'));
+        try {
+            $order->save(input('post.'));
 
-        // Replace order details
-        OrderDetail::where('order_id', $id)->delete();
-        $goodsIds  = input('post.goods_id/a', []);
-        $quantities = input('post.quantity/a', []);
-        $unitPrices = input('post.unit_price/a', []);
-        $remarks    = input('post.remark/a', []);
-        foreach ($goodsIds as $i => $gid) {
-            if (empty($gid)) continue;
-            $goods = GoodsModel::find($gid);
-            if ($goods) {
-                $qty = (int)($quantities[$i] ?? 1);
-                $up  = ($unitPrices[$i] ?? '') !== '' ? floatval($unitPrices[$i]) : floatval($goods->unit_price ?? 0);
-                OrderDetail::create([
-                    'order_id'    => $order->id,
-                    'goods_id'    => $goods->id,
-                    'goods_name'  => $goods->name,
-                    'category'    => $goods->category,
-                    'packaging'   => $goods->packaging,
-                    'unit'        => $goods->unit,
-                    'length'      => $goods->length,
-                    'width'       => $goods->width,
-                    'height'      => $goods->height,
-                    'weight'      => $goods->weight,
-                    'temp'        => $goods->temp,
-                    'shelf_life'  => $goods->shelf_life,
-                    'quantity'    => $qty,
-                    'unit_price'  => $up,
-                    'total_price' => round($up * $qty, 2),
-                    'remark'      => $remarks[$i] ?? '',
-                ]);
+            // Replace order details
+            OrderDetail::where('order_id', $id)->delete();
+            $goodsIds   = input('post.goods_id/a', []);
+            $quantities = input('post.quantity/a', []);
+            $unitPrices = input('post.unit_price/a', []);
+            $remarks    = input('post.remark/a', []);
+            foreach ($goodsIds as $i => $gid) {
+                if (empty($gid)) continue;
+                $goods = GoodsModel::find($gid);
+                if ($goods) {
+                    $qty = (int)($quantities[$i] ?? 1);
+                    $up  = ($unitPrices[$i] ?? '') !== '' ? floatval($unitPrices[$i]) : floatval($goods->unit_price ?? 0);
+                    OrderDetail::create([
+                        'order_id'    => $order->id,
+                        'goods_id'    => $goods->id,
+                        'goods_name'  => $goods->name,
+                        'category'    => $goods->category,
+                        'packaging'   => $goods->packaging,
+                        'unit'        => $goods->unit,
+                        'length'      => $goods->length,
+                        'width'       => $goods->width,
+                        'height'      => $goods->height,
+                        'weight'      => $goods->weight,
+                        'temp'        => $goods->temp,
+                        'shelf_life'  => $goods->shelf_life,
+                        'quantity'    => $qty,
+                        'unit_price'  => $up,
+                        'total_price' => round($up * $qty, 2),
+                        'remark'      => $remarks[$i] ?? '',
+                    ]);
+                }
             }
-        }
 
-        $this->redirectWith('/order', '订单更新成功', 'success');
+            $this->redirectWith('/order', '订单更新成功', 'success');
+        } catch (\Exception $e) {
+            $this->redirectWith('/order/edit/' . $id, '更新失败：' . $e->getMessage(), 'error');
+        }
     }
 
     /** Submit order for review */

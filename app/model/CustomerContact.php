@@ -8,7 +8,7 @@ use think\Model;
 class CustomerContact extends Model
 {
     protected $name = 'customer_contact';
-    public $timestamps = false;
+    protected $autoWriteTimestamp = false;
 
     public function customer()
     {

@@ -13,6 +13,9 @@
     <div class="main-content">
         <?php include view_path() . 'layout/topbar.php'; ?>
         <div class="page-content">
+            <?php if ($flash = \think\facade\Session::pull('flash_msg')): ?>
+            <div class="alert alert-<?= \think\facade\Session::pull('flash_type') ?: 'info' ?>"><?= htmlspecialchars($flash) ?></div>
+            <?php endif; ?>
             <div class="card">
                 <div class="card-header">
                     <h3>✏️ 编辑用户 — <?= htmlspecialchars($row['username']) ?></h3>

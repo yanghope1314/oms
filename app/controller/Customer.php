@@ -41,7 +41,7 @@ class Customer extends BaseController
         $data = input('post.');
         $customer = CustomerModel::create($data, ['name_cn','name_en','short_name',
             'province','city','district','manager','manager_phone','address','email',
-            'zip_code','bank_name','bank_account']);
+            'zip_code','bank_name','bank_account','status']);
 
         // Save contacts
         $this->saveContacts($customer->id, input('post.contacts/a', []));
