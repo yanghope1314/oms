@@ -1,7 +1,294 @@
-# OMS — 仓储配送订单管理系统
+# OMS — Warehouse & Distribution Order Management System
 
-> **数据库原理** 课程设计项目  
-> 2025~2026学年第二学期  
+> **Database Principles** course project
+> Academic year 2025–2026, second semester
+> Dalian Maritime University · School of Shipping Economics and Management · Big Data Management and Application
+
+*[中文说明见下方 ↓](#中文说明)*
+
+---
+
+## Background
+
+A transport company providing warehousing and distribution services needs an **Order Management System (OMS)** to maintain customer and goods master data and to handle the order lifecycle.
+
+The system supports four collaborating roles — **System Administrator**, **Master Data Administrator**, **Customer Service**, and **Reviewer** — covering the full flow from customer/goods master data maintenance → order entry → submission for review → approval or rejection.
+
+---
+
+## Environment
+
+| Component | Version / Configuration |
+|-----------|-------------------------|
+| OS | Windows 11 |
+| Web server | Apache 2.4 (WampServer bundle) |
+| Database | MySQL 8.0+ |
+| Language | PHP 8.0+ |
+| Framework | ThinkPHP 8.0 (MVC) |
+| Front end | Bootstrap 5.3 |
+| Package manager | Composer |
+
+---
+
+## Functional Modules
+
+### 1. Authentication & Role-Based Access Control (RBAC)
+- Four roles: `admin`, `data_admin`, `cs` (customer service), `reviewer`
+- Session-based login; passwords stored as bcrypt hashes
+- Method-level permission checks in the controller layer (`requireRole()`); each role sees a different menu and feature set
+
+### 2. Customer Management
+- CRUD for customer master data (Chinese name, English name, short name, province/city/district, address, account manager, bank details)
+- Supports **multiple business contacts** per customer (dynamic form, add/remove rows)
+- Fuzzy search by Chinese name / English name / short name
+- Customer detail page lists the associated orders
+
+### 3. Goods Management
+- CRUD for goods master data (name, category, packaging, specifications, storage conditions)
+- Specifications: length × width × height (cm), weight (kg)
+- Storage conditions: preservation temperature (°C), shelf life (days)
+- **Unit price** (CNY), auto-filled into orders when the goods item is selected
+- Fuzzy search by name / category
+
+### 4. Order Management (core module)
+- **Order workflow**: draft → submitted for review → approved / rejected
+- Customer service creates an order: selecting a customer **auto-fills** consignor details via JavaScript; selecting goods shows a **specification preview**
+- Each order line auto-fills the **unit price** (read from goods master data) and **computes the line subtotal in real time** (quantity × unit price)
+- Dynamically add / remove order lines; each line shows its own unit price and subtotal
+- Editing: only drafts are editable, and customer service can edit only their own orders
+- Submission: a draft becomes pending-review on submission and can no longer be edited by customer service
+- Terminal-state protection: approved/rejected orders cannot be modified by anyone
+
+### 5. Order Review
+- Reviewers can view the full details of pending orders
+- Shipping/consignee details may be corrected during review (to reflect prior discussion with the customer)
+- Reviewers record a comment and choose **Approve** or **Reject**
+- Reviewer identity, timestamp and comment are stored on completion
+
+### 6. User Management (System Administrator only)
+- CRUD for system users and role assignment
+- Leaving the password field blank on edit keeps the existing password
+- Enable / disable accounts
+- The currently logged-in user cannot delete themselves
+
+---
+
+## Database Design
+
+### E-R Model
+
+Six core tables covering the following entities and relationships:
+
+```
+Customer ──1:N──→ CustomerContact
+Customer ──1:N──→ Order
+Order    ──1:N──→ OrderDetail
+Goods    ──1:N──→ OrderDetail
+User     ──1:N──→ Order.created_by
+User     ──1:N──→ Order.reviewer_id
+```
+
+### Tables
+
+| Table | Purpose | Key columns |
+|-------|---------|-------------|
+| `oms_user` | System users | username, password (bcrypt), role (ENUM), status |
+| `oms_customer` | Customer master data | name_cn, name_en, short_name, province/city/district, account manager, bank details |
+| `oms_customer_contact` | Customer contacts | customer_id (FK), name, title, mobile, phone, fax, email |
+| `oms_goods` | Goods master data | name, category, packaging, dimensions, weight, preservation temperature, shelf life, **unit_price** |
+| `oms_order` | Orders | order_no (UNIQUE), customer_id (FK), shipping/consignee details, status (ENUM), review fields |
+| `oms_order_detail` | Order lines | order_id (FK), goods_id (FK), goods snapshot fields, quantity, **unit_price**, **total_price** |
+
+> **Design highlight**: the order-detail table stores a **snapshot** of the goods information (name, category, packaging, dimensions, weight…) rather than only a `goods_id` reference. This keeps historical orders unaffected by later edits to goods master data, preserving historical consistency.
+
+### Views (3)
+
+| View | Purpose |
+|------|---------|
+| `v_order_pending_review` | Pending-review orders (with customer name and creator) |
+| `v_customer_order_summary` | Per-customer order totals by status |
+| `v_order_detail_overview` | Order × customer × goods join overview |
+
+### Order Status Workflow
+
+```
+draft ──→ submitted ──→ approved
+                    └─→ rejected
+```
+
+---
+
+## Quick Start
+
+### 1. Requirements
+- PHP 8.0+
+- MySQL 8.0+
+- Apache (WampServer recommended)
+- Composer
+
+### 2. Installation
+
+```bash
+# Clone
+git clone https://github.com/yanghope1314/oms.git
+cd oms
+
+# Install dependencies (if vendor/ is empty)
+composer install
+
+# Configure environment
+cp .env.example .env
+# Edit .env with your database connection details
+
+# Import the database
+mysql -u root -p < database.sql
+# or import database.sql through phpMyAdmin
+```
+
+### 3. Apache Configuration
+
+Point Apache's `DocumentRoot` at the project's `public/` directory, or configure a virtual host:
+
+```
+<VirtualHost *:80>
+    DocumentRoot "C:/wamp64/www/oms/public"
+    ServerName oms.local
+</VirtualHost>
+```
+
+Make sure `mod_rewrite` is enabled.
+
+### 4. Access
+
+```
+http://localhost/oms/public/
+```
+
+### 5. Test Accounts
+
+| Role | Username | Password |
+|------|----------|----------|
+| System Administrator | admin | admin123 |
+| Master Data Administrator | data_admin | admin123 |
+| Customer Service | cs01 | admin123 |
+| Reviewer | reviewer01 | admin123 |
+
+---
+
+## Repository Layout
+
+```
+oms/
+├── app/                        # application core
+│   ├── controller/             # controllers
+│   │   ├── Login.php           # authentication
+│   │   ├── Index.php           # dashboard
+│   │   ├── Customer.php        # customer CRUD + contacts
+│   │   ├── Goods.php           # goods CRUD
+│   │   ├── Order.php           # order CRUD + review workflow
+│   │   └── User.php            # user management (admin only)
+│   ├── model/                  # data models
+│   │   ├── Customer.php        # (relates to Contact, Order)
+│   │   ├── CustomerContact.php
+│   │   ├── Goods.php
+│   │   ├── Order.php           # includes auto-generated order numbers
+│   │   ├── OrderDetail.php
+│   │   └── User.php            # password hashing / verification
+│   ├── BaseController.php      # base class (auth / authorisation / response helpers)
+│   └── common.php              # shared helpers
+├── config/                     # configuration
+│   ├── app.php                 # application config
+│   ├── database.php            # database connection
+│   ├── view.php                # view engine
+│   ├── route.php               # routes
+│   ├── session.php             # sessions
+│   └── log.php                 # logging
+├── public/                     # web entry point
+│   ├── index.php
+│   ├── .htaccess               # URL rewriting
+│   └── css/style.css
+├── route/app.php               # route definitions (30+ rules)
+├── view/                       # view templates (17 files)
+│   ├── layout/                 # shared layout (sidebar, topbar, footer)
+│   ├── login/
+│   ├── index/                  # dashboard
+│   ├── customer/
+│   ├── goods/
+│   ├── order/                  # list / add / edit / detail / review
+│   └── user/
+├── database.sql                # full schema + seed data
+├── composer.json
+├── .env.example
+└── .gitignore
+```
+
+---
+
+## Key Implementation Notes
+
+### Database access (PDO / ORM)
+Connection parameters live in ThinkPHP's `config/database.php`; the framework uses the PDO extension underneath. Models extend `think\Model`, giving full ORM capability (relations, pagination, automatic timestamps).
+
+### RBAC
+`BaseController` defines `requireRole()`, which each controller method calls before executing. Role information is held in the session and re-validated on every request.
+
+### Order state machine
+- Customer service creates → `draft`
+- Customer service submits → `submitted` (no longer editable by them)
+- Reviewer acts → `approved` / `rejected` (order details may be corrected during review)
+- Terminal states `approved` / `rejected` are immutable
+
+### Front-end interaction
+- Selecting a customer auto-fills shipping details (JavaScript)
+- Selecting goods shows a specification preview and **auto-fills the unit price**
+- Contacts and order lines can be added/removed dynamically with **live order-total calculation**
+
+---
+
+## Design Decisions
+
+1. **Order-line snapshot** — order lines store a full snapshot of goods information, so historical orders survive later changes to master data (trading space for time, redundancy for stability)
+2. **Contacts modelled separately** — contact data is split out of the customer table and linked 1:N by foreign key
+3. **Role enumeration** — `user.role` uses a MySQL ENUM to define the four roles explicitly
+4. **Password security** — stored via `password_hash(PASSWORD_BCRYPT)`
+5. **Cascading deletion** — deleting an order removes its lines (`ON DELETE CASCADE`)
+6. **Pricing** — unit price is maintained on goods master data; order lines auto-fill it and compute subtotals in real time (front-end JS plus back-end verification)
+
+---
+
+## Course Information
+
+- **Course**: Database Principles
+- **Project title**: Warehousing and Distribution Services — Order Management System (OMS)
+- **School**: School of Shipping Economics and Management
+- **Major**: Big Data Management and Application
+- **Instructor**: Chaohui Li
+- **Completed**: June 2026
+
+---
+
+## References
+
+1. Wang Shan. *Introduction to Database Systems* (6th ed.). Higher Education Press.
+2. ThinkPHP 8.0 official documentation
+3. MySQL 8.0 Reference Manual
+4. Bootstrap 5.3 Documentation
+
+---
+
+## License
+
+Apache-2.0
+
+---
+---
+
+# 中文说明
+
+**仓储配送订单管理系统**
+
+> **数据库原理** 课程设计项目
+> 2025~2026学年第二学期
 > 大连海事大学 · 航运经济与管理学院 · 大数据管理与应用
 
 ---
@@ -170,55 +457,6 @@ http://localhost/oms/public/
 | 基础数据管理员 | data_admin | admin123 |
 | 客服 | cs01 | admin123 |
 | 审核员 | reviewer01 | admin123 |
-
----
-
-## 目录结构
-
-```
-oms/
-├── app/                        # 应用核心代码
-│   ├── controller/             # 控制器层
-│   │   ├── Login.php           # 登录认证
-│   │   ├── Index.php           # 仪表盘首页
-│   │   ├── Customer.php        # 客户CRUD + 联系人管理
-│   │   ├── Goods.php           # 货物CRUD
-│   │   ├── Order.php           # 订单CRUD + 审核工作流
-│   │   └── User.php            # 用户管理 (仅admin)
-│   ├── model/                  # 数据模型层
-│   │   ├── Customer.php        # 客户模型 (关联Contact, Order)
-│   │   ├── CustomerContact.php
-│   │   ├── Goods.php
-│   │   ├── Order.php           # 订单模型 (含订单号自动生成)
-│   │   ├── OrderDetail.php
-│   │   └── User.php            # 用户模型 (密码加密/验证)
-│   ├── BaseController.php      # 基类 (认证/授权/响应辅助)
-│   └── common.php              # 通用函数
-├── config/                     # 配置文件
-│   ├── app.php                 # 应用配置
-│   ├── database.php            # 数据库连接配置
-│   ├── view.php                # 视图引擎配置
-│   ├── route.php               # 路由配置
-│   ├── session.php             # 会话配置
-│   └── log.php                 # 日志配置
-├── public/                     # Web 入口
-│   ├── index.php               # 应用入口文件
-│   ├── .htaccess               # URL 重写规则
-│   └── css/style.css           # 全局样式表
-├── route/app.php               # 路由定义 (30+规则)
-├── view/                       # 视图模板 (17个文件)
-│   ├── layout/                 # 公共布局 (sidebar, topbar, footer)
-│   ├── login/                  # 登录页
-│   ├── index/                  # 仪表盘
-│   ├── customer/               # 客户管理 (列表/添加/编辑/详情)
-│   ├── goods/                  # 货物管理 (列表/添加/编辑)
-│   ├── order/                  # 订单管理 (列表/添加/编辑/详情/审核)
-│   └── user/                   # 用户管理 (列表/添加/编辑)
-├── database.sql                # 完整建库脚本 + 初始测试数据
-├── composer.json               # Composer 依赖配置
-├── .env.example                # 环境变量示例
-└── .gitignore
-```
 
 ---
 
